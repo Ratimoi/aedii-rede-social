@@ -1,7 +1,7 @@
-"""Grafo de seguidores usado no comando COMUNIDADES (3.3)."""
+"""Grafo de seguidores usado nos comandos SUGERIR (3.2) e COMUNIDADES (3.3)."""
 
 class Grafo:
-    """Grafo não dirigido representado por lista de adjacência: adjacente[i] guarda os vizinhos do usuário i."""
+    """Grafo não dirigido e dirigido: adjacente[i] guarda os vizinhos do usuário i e seguindo[i] guarda quem i segue"""
 
     def __init__(self, n):
         """
@@ -13,25 +13,27 @@ class Grafo:
         Retorno:
             Retorna None por ser o construtor.
 
-        Complexidade: O(n), pois cria n listas vazias.
+        Complexidade: O(n), pois cria 2n listas vazias.
         """
         self.adjacente = [[] for _ in range(n + 1)]
+        self.seguindo = [[] for _ in range(n + 1)]
 
     def adicionar_aresta(self, a, b):
         """
-        Liga os usuários a e b nos dois sentidos, pois o grafo é não dirigido.
+        Liga os usuários a e b nos dois sentidos por adjacência e salva a ligação de a segue b.
 
         Parâmetros:
-            a (int): id do item a.
-            b (int): id do item b.
+            a (int): id de quem segue.
+            b (int): id de quem é seguido.
 
         Retorno:
             Retorna None, pois apenas adiciona na lista de adjacência.
 
-        Complexidade: O(1), pois faz apenas dois append.
+        Complexidade: O(1), pois faz apenas três append.
         """
         self.adjacente[a].append(b)
         self.adjacente[b].append(a)
+        self.seguindo[a].append(b)
 
     def comunidades(self):
         """
@@ -55,7 +57,7 @@ class Grafo:
             visitados[inicio] = True
             fila = [inicio]
 
-            # a fila usa um índice em vez de pop(0), que é O(n)
+            # a fila usa um índice em vez de pop(0), que é O(n).
             frente = 0
 
             while frente < len(fila):
@@ -64,12 +66,44 @@ class Grafo:
 
                 for vizinho in self.adjacente[atual]:
                     if not visitados[vizinho]:
-                        # o vizinho é marcado ao entrar na fila, para não ser adicionado duas vezes
+                        # o vizinho é marcado ao entrar na fila, para não ser adicionado duas vezes.
                         visitados[vizinho] = True
                         fila.append(vizinho)
 
             tamanhos.append(len(fila))
         return tamanhos
+
+    def sugerir(self, u):
+        """
+        Faz sugestões de amigos de amigos para o usuário seguir.
+
+        Parâmetros:
+            u (int): id do usuário.
+
+        Retorno:
+            Retorna uma lista de pares [comuns, id_candidato], sem ordem.
+
+        Complexidade: O(V + soma dos graus dos amigos de u), pois verifica todos as possibilidades de amigos de amigos do usuário.
+        """
+        ja_segue = [False] * len(self.seguindo)
+        for seguido in self.seguindo[u]:
+            # consultar se u já segue alguém custa O(1).
+            ja_segue[seguido] = True
+
+        comuns = [0] * len(self.seguindo)
+
+        # o laço duplo representa os amigos dos amigos.
+        for amigo in self.seguindo[u]:
+            for c in self.seguindo[amigo]:
+                if c != u and not ja_segue[c]:
+                    comuns[c] += 1
+                    
+        candidatos = []
+        for c in range(1, len(self.seguindo)):
+            if comuns[c] > 0:
+                candidatos.append([comuns[c], c])
+        return candidatos
+
 
 if __name__ == "__main__":
     import aedlib
@@ -84,3 +118,5 @@ if __name__ == "__main__":
 
     t = g.comunidades()
     print(len(t), sum(t))  # soma tem que dar 2000
+
+    print(len(g.sugerir(1))) # deve retornar 65
