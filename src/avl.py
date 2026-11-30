@@ -75,6 +75,22 @@ class ArvoreAVL:
         self._atualizar_altura(y)   # y primeiro: agora está embaixo
         self._atualizar_altura(x)
         return x
+
+    def _buscar_intervalo(self, no, inicio, fim, resultado):
+        if no is None:
+            return
+        if inicio < no.data:
+            self._buscar_intervalo(no.esquerda, inicio, fim, resultado)
+        if inicio <= no.data <= fim:
+            for p in no.posts:
+                resultado.append(p)
+        if no.data < fim:
+            self._buscar_intervalo(no.direita, inicio, fim, resultado)
+
+    def buscar_intervalo(self, inicio, fim):
+        resultado = []
+        self._buscar_intervalo(self.raiz, inicio, fim, resultado)
+        return resultado
         
 
 if __name__ == "__main__":
@@ -99,3 +115,7 @@ if __name__ == "__main__":
     for p in posts:
         arvore.inserir(p[2], p)
     print(arvore.raiz.data, arvore.raiz.altura)  # 2026-02-13 11
+
+    print(len(arvore.buscar_intervalo("2025-01-01", "2025-01-01")))  # 37
+    print(len(arvore.buscar_intervalo("2025-03-01", "2025-03-31")))  # 922
+    print(len(arvore.buscar_intervalo("2024-01-01", "2024-12-31")))  # 0
