@@ -10,11 +10,14 @@ Comandos aceitos:
     COMUNIDADES:
         Use COMUNIDADES para listar as comunidades (do maior para o menor) e a quantidade de usuários isolados
 
+    SUGERIR:
+        Use SUGERIR @usuario k (k é um número natural) para sugerir usuários para um outro usuário a partir de que ele segue
+
     TOP_SEGUIDOS:
         Use TOP_SEGUIDOS k (k é um número natural) para procurar os usuários mais seguidos até k
     
     TOP_CURTIDOS:
-        Use TOP_CURTIDOS k (k é um número natural) para procurar os mais posts mais curtidos até k
+        Use TOP_CURTIDOS k (k é um número natural) para procurar os posts mais curtidos até k
 
     SAIR:
         Utilize para sair da aplicação
@@ -109,6 +112,33 @@ def main():
                     print(f"{posicao}. {tamanho} usuários")
 
                 print(f"Usuários isolados: {isolados}\n")
+
+            case "SUGERIR":
+                if len(partes) < 3 or not partes[2].isdigit():
+                    print("Comando inválido: insira o usuário e o número de sugeridos\n")
+                    continue
+
+                usuario = tabela.buscar(partes[1])
+                if usuario is None:
+                    print(f"Usuário {partes[1]} não encontrado\n")
+                    continue
+
+                heap = HeapMaxima()
+                candidatos = grafo.sugerir(int(usuario[0]))
+                if not candidatos:
+                    print("Nenhuma sugestão para este usuário\n")
+                    continue
+
+                for par in candidatos:
+                    heap.inserir([par[0], usuarios[par[1] - 1][1]])
+
+                k = int(partes[2])
+                for posicao in range(1, k + 1):
+                    item = heap.remover_maior()
+                    if item is None:
+                        break
+                    print(f"{posicao}. {item[1]} — {item[0]} conexões em comum")
+                print()                        
 
             case "TOP_CURTIDOS":
                 if len(partes) < 2 or not partes[1].isdigit():
