@@ -23,8 +23,22 @@ class ArvoreAVL:
             no.esquerda = self._inserir(no.esquerda, data, post)
         elif data > no.data:
             no.direita = self._inserir(no.direita, data, post)
-        else:
+        elif data == no.data:
             no.posts.append(post)
+            return no
+
+        self._atualizar_altura(no)
+        fator = self._fator(no)
+        if fator > 1 and data < no.esquerda.data:                 # LL: esquerda pesada e a data foi para a esquerda do filho → uma rotação à direita
+            return self._rotacao_direita(no)
+        if fator > 1 and data > no.esquerda.data:               # LR: esquerda pesada, mas a data foi para a direita do filho (zigue-zague) → rotação dupla
+            no.esquerda = self._rotacao_esquerda(no.esquerda)
+            return self._rotacao_direita(no)
+        if fator < -1 and data > no.direita.data:               # RR: direita pesada e a data foi para a direita do filho → uma rotação à esquerda
+            return self._rotacao_esquerda(no)
+        if fator < -1 and data < no.direita.data:               # RL: direita pesada, mas a data foi para a esquerda do filho (zigue-zague) → rotação dupla
+            no.direita = self._rotacao_direita(no.direita)
+            return self._rotacao_esquerda(no)
 
         return no
 
@@ -84,4 +98,4 @@ if __name__ == "__main__":
     arvore = ArvoreAVL()
     for p in posts:
         arvore.inserir(p[2], p)
-    print(arvore.raiz.data)
+    print(arvore.raiz.data, arvore.raiz.altura)  # 2026-02-13 11
