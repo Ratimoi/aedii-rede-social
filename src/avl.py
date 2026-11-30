@@ -31,8 +31,55 @@ class ArvoreAVL:
     def inserir(self, data, post):
         self.raiz = self._inserir(self.raiz, data, post)
 
+    def _altura(self, no):
+        if no is None:
+            return 0
+        return no.altura
+
+    def _atualizar_altura(self, no):
+        no.altura = 1 + max(self._altura(no.esquerda), self._altura(no.direita))
+
+    def _fator(self, no):
+        return self._altura(no.esquerda) - self._altura(no.direita)
+
+    def _rotacao_direita(self, y):
+        x = y.esquerda
+        b = x.direita
+        x.direita = y
+        y.esquerda = b
+
+        self._atualizar_altura(y)   # y primeiro: agora está embaixo
+        self._atualizar_altura(x)
+        return x
+    
+    def _rotacao_esquerda(self, y):
+        x = y.direita
+        b = x.esquerda
+        x.esquerda = y
+        y.direita = b
+
+        self._atualizar_altura(y)   # y primeiro: agora está embaixo
+        self._atualizar_altura(x)
+        return x
+        
+
 if __name__ == "__main__":
     import aedlib
+    t = ArvoreAVL()
+
+    # linha para a esquerda: 03 → 02 → 01  (precisa de rotação à direita)
+    a = No("2025-03", None); b = No("2025-02", None); c = No("2025-01", None)
+    a.esquerda = b; b.esquerda = c
+    t._atualizar_altura(c); t._atualizar_altura(b); t._atualizar_altura(a)
+    r = t._rotacao_direita(a)
+    print(r.data, r.esquerda.data, r.direita.data)  # 2025-02 2025-01 2025-03
+
+    # linha para a direita: 01 → 02 → 03  (precisa de rotação à esquerda)
+    a = No("2025-01", None); b = No("2025-02", None); c = No("2025-03", None)
+    a.direita = b; b.direita = c
+    t._atualizar_altura(c); t._atualizar_altura(b); t._atualizar_altura(a)
+    r = t._rotacao_esquerda(a)
+    print(r.data, r.esquerda.data, r.direita.data)  # 2025-02 2025-01 2025-03
     usuarios, seguidores, posts = aedlib.social_carregar_dados()
     arvore = ArvoreAVL()
     for p in posts:
