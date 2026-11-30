@@ -83,7 +83,8 @@ class Grafo:
         Retorno:
             Retorna uma lista de pares [comuns, id_candidato], sem ordem.
 
-        Complexidade: O(V + soma dos graus dos amigos de u), pois verifica todos as possibilidades de amigos de amigos do usuário.
+        Complexidade: O(V + u), u = soma dos graus dos amigos, pois verifica todos as possibilidades de amigos de amigos do usuário.
+        notação
         """
         ja_segue = [False] * len(self.seguindo)
         for seguido in self.seguindo[u]:
