@@ -9,7 +9,8 @@ Comandos aceitos:
 
     COMUNIDADES:
         Use COMUNIDADES para listar as comunidades (do maior para o menor) e a quantidade de usuários isolados
-
+    RANKING:
+        Use RANKING para ver os 20 usuários com maior engajamento (seguidores x 2 + curtidas)
     SUGERIR:
         Use SUGERIR @usuario k (k é um número natural) para sugerir usuários para um outro usuário a partir de que ele segue
 
@@ -27,6 +28,7 @@ import aedlib  # biblioteca base do projeto (obrigatória - não remova)
 from tabela_hash import TabelaHash
 from heap import HeapMaxima
 from grafo import Grafo
+from ordenacao import merge_sort
 
 def main():
     """Carrega os dados e executa os comandos da rede social."""
@@ -49,6 +51,7 @@ def main():
     segue = [0] * (len(usuarios) + 1)
     seguidores_qtd = [0] * (len(usuarios) + 1)
     posts_qtd = [0] * (len(usuarios) + 1)
+    curtidas_total = [0] * (len(usuarios) + 1)
 
     grafo = Grafo(len(usuarios))
     for s in seguidores:
@@ -58,6 +61,7 @@ def main():
 
     for p in posts:
         posts_qtd[int(p[1])] += 1
+        curtidas_total[int(p[1])] += int(p[3])
 
     while True:
         try:
@@ -112,6 +116,19 @@ def main():
                     print(f"{posicao}. {tamanho} usuários")
 
                 print(f"Usuários isolados: {isolados}\n")
+
+            case "RANKING":
+                pares = []
+                for u in usuarios:
+                    id_usuario = int(u[0])
+                    engajamento = seguidores_qtd[id_usuario] * 2 + curtidas_total[id_usuario]
+                    pares.append([engajamento, u[1]])
+
+                ranking = merge_sort(pares)
+
+                for posicao, item in enumerate(ranking[:20], 1):
+                    print(f"{posicao}. {item[1]} — {item[0]}")
+                print()
 
             case "SUGERIR":
                 if len(partes) < 3 or not partes[2].isdigit():
