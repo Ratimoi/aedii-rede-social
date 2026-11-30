@@ -9,8 +9,10 @@ Comandos aceitos:
 
     COMUNIDADES:
         Use COMUNIDADES para listar as comunidades (do maior para o menor) e a quantidade de usuários isolados
+
     RANKING:
         Use RANKING para ver os 20 usuários com maior engajamento (seguidores x 2 + curtidas)
+        
     SUGERIR:
         Use SUGERIR @usuario k (k é um número natural) para sugerir usuários para um outro usuário a partir de que ele segue
 
