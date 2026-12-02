@@ -1,6 +1,5 @@
 """Ordenação por Merge Sort usada no comando RANKING (3.6)."""
 
-
 def vem_antes(a, b):
     """
     Decide se o item a vem antes do item b no ranking.
