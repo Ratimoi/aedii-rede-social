@@ -84,4 +84,4 @@ jobs:
               main()
 
       - name: Roda o main
-        run: python src/main.py
+        run: python src/main.py buscar @henrique_nascimento
