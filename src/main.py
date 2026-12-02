@@ -10,6 +10,9 @@ Comandos aceitos:
     COMUNIDADES:
         Use COMUNIDADES para listar as comunidades (do maior para o menor) e a quantidade de usuários isolados
 
+    POSTS_ENTRE:
+        Use POSTS_ENTRE data1 data2 (AAAA-MM-DD) para listar os posts do intervalo em ordem cronológica
+
     RANKING:
         Use RANKING para ver os 20 usuários com maior engajamento (seguidores x 2 + curtidas)
         
@@ -31,6 +34,7 @@ from tabela_hash import TabelaHash
 from heap import HeapMaxima
 from grafo import Grafo
 from ordenacao import merge_sort
+from avl import ArvoreAVL
 
 def main():
     """Carrega os dados e executa os comandos da rede social."""
@@ -61,9 +65,11 @@ def main():
         seguidores_qtd[int(s[1])] += 1
         grafo.adicionar_aresta(int(s[0]), int(s[1]))
 
+    arvore = ArvoreAVL()
     for p in posts:
         posts_qtd[int(p[1])] += 1
         curtidas_total[int(p[1])] += int(p[3])
+        arvore.inserir(p[2], p)
 
     while True:
         try:
@@ -118,6 +124,25 @@ def main():
                     print(f"{posicao}. {tamanho} usuários")
 
                 print(f"Usuários isolados: {isolados}\n")
+
+            case "POSTS_ENTRE":
+                if len(partes) < 3 or not data_valida(partes[1]) or not data_valida(partes[2]):
+                    print("Comando inválido: insira uma entrada válida\n")
+                    continue
+
+                inicio, fim = partes[1], partes[2]
+                if fim < inicio:
+                    inicio, fim = fim, inicio
+                    print(f"Datas invertidas: considerando de {inicio} até {fim}")
+                encontrados = arvore.buscar_intervalo(inicio, fim)
+                if not encontrados:
+                    print("Nenhum post nesse intervalo\n")
+                    continue
+
+                for p in encontrados:
+                    autor = usuarios[int(p[1]) - 1][1]
+                    print(f"{p[2]} — {autor} — {p[3]} curtidas — {p[4]}")
+                print(f"Total: {len(encontrados)} posts\n")
 
             case "RANKING":
                 pares = []
@@ -197,6 +222,23 @@ def main():
 
             case _:
                 print("Comando inválido\n")
+
+def data_valida(texto):
+    """
+    Verifica se o texto está no formato de data AAAA-MM-DD.
+
+    Parâmetros:
+        texto (str): a data digitada pelo usuário.
+
+    Retorno:
+        True se o formato for válido, False caso contrário.
+
+    Complexidade: O(1), pois o texto tem tamanho fixo (10 caracteres).
+    """
+    return (len(texto) == 10
+            and texto[0:4].isdigit() and texto[4] == "-"
+            and texto[5:7].isdigit() and texto[7] == "-"
+            and texto[8:10].isdigit())
 
 if __name__ == "__main__":
     main()
